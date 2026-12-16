@@ -33,6 +33,7 @@
   form.guest textarea { min-height:90px; resize:vertical; }
   form.guest button { justify-self:start; font:inherit; font-weight:600; color:var(--accent); background:none; border:2px solid var(--accent); border-radius:8px; padding:10px 22px; cursor:pointer; }
   form.guest button:disabled { opacity:.5; cursor:default; }
+  [hidden] { display:none !important; }
   #gb-status { min-height:1.6em; }
   #gb-list { display:grid; gap:12px; list-style:none; }
   #gb-list li { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
@@ -97,7 +98,13 @@
 
   <section id="guestbook" class="wrap">
     <h2>Guestbook</h2>
-    <form class="guest" id="gb-form">
+    <form class="guest" id="gb-login">
+      <p class="muted">Log in with your email to post. We'll send you a magic link, no password needed.</p>
+      <input id="gb-email" type="email" placeholder="you@example.com" aria-label="Your email" required>
+      <button type="submit" id="gb-login-btn">Email me a login link</button>
+    </form>
+    <p id="gb-who" class="muted" hidden>Logged in as <strong id="gb-who-email"></strong> · <a href="#" id="gb-logout">Log out</a></p>
+    <form class="guest" id="gb-form" hidden>
       <input id="gb-name" type="text" maxlength="60" placeholder="Your name" aria-label="Your name" required>
       <textarea id="gb-message" maxlength="500" placeholder="Leave a message" aria-label="Your message" required></textarea>
       <button type="submit" id="gb-send">Send</button>
@@ -115,18 +122,16 @@
 
 <footer class="wrap muted">&copy; 2026 Your Name</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 // Only the publishable key belongs here. Never put a secret/service_role key in this file.
-const SB_URL = 'https://zwwuqbczzyccrpxieclq.supabase.co/rest/v1/guestbook';
-const SB_KEY = 'sb_publishable_fZ2HoBHtZtoyIo1f-Gxysg_fuhieDeo';
-const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+const sb = supabase.createClient('https://zwwuqbczzyccrpxieclq.supabase.co', 'sb_publishable_fZ2HoBHtZtoyIo1f-Gxysg_fuhieDeo');
 const $ = id => document.getElementById(id);
 
 async function loadMessages() {
   try {
-    const res = await fetch(SB_URL + '?select=id,name,message,created_at&order=created_at.desc&limit=20', { headers });
-    if (!res.ok) throw new Error(res.status);
-    const rows = await res.json();
+    const { data: rows, error } = await sb.from('guestbook').select('id,name,message,created_at').order('created_at', { ascending: false }).limit(20);
+    if (error) throw error;
     const list = $('gb-list');
     list.replaceChildren();
     if (!rows.length) { $('gb-status').textContent = 'No messages yet. Be the first!'; return; }
@@ -157,8 +162,8 @@ $('gb-form').addEventListener('submit', async e => {
   $('gb-send').disabled = true;
   $('gb-status').textContent = 'Sending…';
   try {
-    const res = await fetch(SB_URL, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ name, message }) });
-    if (!res.ok) throw new Error(res.status);
+    const { error } = await sb.from('guestbook').insert({ name, message });
+    if (error) throw error;
     $('gb-message').value = '';
     $('gb-status').textContent = 'Thanks! Your message was added.';
     await loadMessages();
@@ -167,6 +172,34 @@ $('gb-form').addEventListener('submit', async e => {
   } finally {
     $('gb-send').disabled = false;
   }
+});
+
+function showAuth(session) {
+  const on = !!session;
+  $('gb-form').hidden = !on;
+  $('gb-login').hidden = on;
+  $('gb-who').hidden = !on;
+  $('gb-who-email').textContent = on ? session.user.email : '';
+}
+sb.auth.onAuthStateChange((_event, session) => showAuth(session));
+sb.auth.getSession().then(({ data }) => showAuth(data.session));
+
+$('gb-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('gb-login-btn').disabled = true;
+  $('gb-status').textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({
+    email: $('gb-email').value.trim(),
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  $('gb-status').textContent = error ? 'Could not send the link: ' + error.message : 'Check your email for the login link.';
+  $('gb-login-btn').disabled = false;
+});
+
+$('gb-logout').addEventListener('click', async e => {
+  e.preventDefault();
+  await sb.auth.signOut();
+  $('gb-status').textContent = 'You are logged out.';
 });
 
 loadMessages();
