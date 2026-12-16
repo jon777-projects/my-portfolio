@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Name | Portfolio</title>
+<style>
+  :root { --bg:#fbfbf9; --card:#fff; --text:#1c1e21; --muted:#5c6370; --line:#e4e4df; --accent:#1f5eff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111316; --card:#191c21; --text:#eceef1; --muted:#a2a9b4; --line:#2b3038; --accent:#82a6ff; }
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:860px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  a { color:var(--accent); }
+  nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:20px; padding-bottom:20px; }
+  nav a { text-decoration:none; }
+  nav div { display:flex; gap:20px; }
+  header { padding-top:72px; padding-bottom:72px; }
+  h1 { font-size:clamp(2rem, 6vw, 3.25rem); line-height:1.15; margin-bottom:16px; }
+  h2 { font-size:1.5rem; margin-bottom:20px; }
+  h3 { font-size:1.1rem; margin-bottom:6px; }
+  section { padding-top:48px; padding-bottom:48px; border-top:1px solid var(--line); }
+  .muted { color:var(--muted); }
+  .button { display:inline-block; margin-top:24px; padding:10px 22px; border:2px solid var(--accent); border-radius:8px; text-decoration:none; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  article { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  ul.skills { display:flex; flex-wrap:wrap; gap:10px; list-style:none; }
+  ul.skills li { border:1px solid var(--line); border-radius:999px; padding:4px 14px; }
+  footer { padding-top:24px; padding-bottom:40px; font-size:.9rem; }
+</style>
+</head>
+<body>
+
+<!-- Edit the text in [brackets] and "Your Name" to make this yours. -->
+
+<nav class="wrap">
+  <a href="#top"><strong>Your Name</strong></a>
+  <div>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="wrap">
+    <h1>Hi, I'm Your Name.<br>I'm a [your role].</h1>
+    <p class="muted">[One sentence on what you do and who you do it for.]</p>
+    <a class="button" href="#work">See my work</a>
+  </header>
+
+  <section id="work" class="wrap">
+    <h2>Work</h2>
+    <div class="grid">
+      <article>
+        <h3>[Project one]</h3>
+        <p class="muted">[What the problem was, what you did, and the result.]</p>
+        <a href="#">View project</a>
+      </article>
+      <article>
+        <h3>[Project two]</h3>
+        <p class="muted">[What the problem was, what you did, and the result.]</p>
+        <a href="#">View project</a>
+      </article>
+      <article>
+        <h3>[Project three]</h3>
+        <p class="muted">[What the problem was, what you did, and the result.]</p>
+        <a href="#">View project</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="about" class="wrap">
+    <h2>About</h2>
+    <p>[Two or three sentences about your background and how you like to work.]</p>
+    <br>
+    <ul class="skills">
+      <li>[Skill]</li>
+      <li>[Skill]</li>
+      <li>[Skill]</li>
+      <li>[Tool]</li>
+    </ul>
+  </section>
+
+  <section id="contact" class="wrap">
+    <h2>Contact</h2>
+    <p>Have a project in mind? Email me.</p>
+    <a class="button" href="mailto:you@example.com">you@example.com</a>
+  </section>
+</main>
+
+<footer class="wrap muted">&copy; 2026 Your Name</footer>
+
+</body>
+</html>
