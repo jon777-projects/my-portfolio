@@ -1,0 +1,22 @@
+# Secrets: never upload these
+.env
+.env.*
+*.env
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*client-key*
+id_rsa*
+id_ed25519*
+credentials*.json
+client_secret*.json
+service-account*.json
+*secret*
+*token*
+.npmrc
+.netrc
+
+# Local settings
+.claude/settings.local.json
